@@ -1,5 +1,5 @@
 ﻿cmake_minimum_required(VERSION 3.21)
-project(QuirewisePage VERSION 0.8.0 LANGUAGES C)
+project(QuirewisePage VERSION 0.9.0 LANGUAGES C)
 
 # Page provider. The v0.3 page/pdg/comic readers are absorbed into src/v03 and
 # compiled under the qwpage_* namespace; archive/image/compression/crypto calls
