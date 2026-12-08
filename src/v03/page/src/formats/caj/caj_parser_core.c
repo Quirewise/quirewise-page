@@ -261,9 +261,9 @@ QwCajStatus qwpage_caj_decode_text_section(const uint8_t *section,
         return QW_CAJ_ERR_FORMAT;
     buffer = (uint8_t *)malloc(expanded ? (size_t)expanded : 1u);
     if (!buffer) return QW_CAJ_ERR_OUT_OF_MEMORY;
-    if (!qwdeflate_inflate_zlib(section + marker + 16u,
+    if (qwdeflate_inflate_zlib(section + marker + 16u,
                                      section_size - marker - 16u,
-                                     buffer, (size_t)expanded)) {
+                                     buffer, (size_t)expanded) != QW_STATUS_OK) {
         free(buffer);
         return QW_CAJ_ERR_DECODE;
     }

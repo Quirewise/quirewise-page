@@ -509,11 +509,11 @@ static int ceb_pdf_decrypt_streams(uint8_t *pdf,
         if (data_size && ceb_dict_has_flate(pdf, object_start, keyword)) {
             uint8_t probe[64];
             size_t produced = 0u;
-            QwDeflateInflateStatus status =
+            QwStatus status =
                 qwdeflate_inflate_zlib_bounded(
                     pdf + data_start, data_size, probe, sizeof(probe),
                     &produced);
-            if (status == QWDEFLATE_INFLATE_ERROR) {
+            if (status == QW_STATUS_ERR_FORMAT) {
                 ceb_integer_map_free(&length_map);
                 return QWPAGE_ERR_DECODE;
             }
