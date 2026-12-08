@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_PAGE_CEB_INTERNAL_H
 #define QUIREWISE_PAGE_CEB_INTERNAL_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 #include "quirewise/page/internal/page_status.h"
 #include "../../core/byte_utils.h"
 

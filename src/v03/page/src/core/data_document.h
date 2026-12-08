@@ -1,7 +1,7 @@
 #ifndef QUIREWISE_PAGE_DATA_DOCUMENT_INTERNAL_H
 #define QUIREWISE_PAGE_DATA_DOCUMENT_INTERNAL_H
 
-#include "quirewise/base/format.h"
+#include "quirewise/types/format.h"
 
 #include <stddef.h>
 
