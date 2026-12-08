@@ -679,7 +679,7 @@ const QwProvider *quirewise_page_provider(void) {
     return &qw_page_provider_descriptor;
 }
 
-int quirewise_page_register(QwError *error) {
+QwStatus quirewise_page_register(QwError *error) {
     return qw_registry_register(&qw_page_provider_descriptor, error);
 }
 

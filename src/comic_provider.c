@@ -321,7 +321,7 @@ const QwProvider *quirewise_comic_provider(void) {
     return &qw_comic_provider_descriptor;
 }
 
-int quirewise_comic_register(QwError *error) {
+QwStatus quirewise_comic_register(QwError *error) {
     return qw_registry_register(&qw_comic_provider_descriptor, error);
 }
 
