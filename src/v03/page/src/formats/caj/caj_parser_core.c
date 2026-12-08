@@ -2,7 +2,7 @@
 
 #include "../../core/byte_utils.h"
 
-#include <quirewise/base/compression.h>
+#include "quirewise/deflate/deflate.h"
 
 #include <limits.h>
 #include <stdlib.h>
@@ -261,7 +261,7 @@ QwCajStatus qwpage_caj_decode_text_section(const uint8_t *section,
         return QW_CAJ_ERR_FORMAT;
     buffer = (uint8_t *)malloc(expanded ? (size_t)expanded : 1u);
     if (!buffer) return QW_CAJ_ERR_OUT_OF_MEMORY;
-    if (!qwbase_compression_inflate_zlib(section + marker + 16u,
+    if (!qwdeflate_inflate_zlib(section + marker + 16u,
                                      section_size - marker - 16u,
                                      buffer, (size_t)expanded)) {
         free(buffer);

@@ -5,7 +5,7 @@
 
 #include "ceb_internal.h"
 #include "quirewise/page/internal/ceb.h"
-#include <quirewise/base/crypto.h>
+#include "quirewise/crypto/crypto.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -72,9 +72,9 @@ static int ceb_layout_has_signature(const uint8_t *bytes,
         layout->rc4_key.size == 0u) {
         return 0;
     }
-    if (qwbase_crypto_founder_ceb_keystream(bytes + layout->rc4_key.offset,
+    if (qwcrypto_founder_ceb_keystream(bytes + layout->rc4_key.offset,
                                         layout->rc4_key.size, stream,
-                                        sizeof(stream)) != QWBASE_CRYPTO_OK) {
+                                        sizeof(stream)) != QW_STATUS_OK) {
         return 0;
     }
     for (i = 0; i < sizeof(signature); ++i) {
@@ -83,7 +83,7 @@ static int ceb_layout_has_signature(const uint8_t *bytes,
             break;
         }
     }
-    qwbase_crypto_secure_zero(stream, sizeof(stream));
+    qwcrypto_secure_zero(stream, sizeof(stream));
     return matches;
 }
 
@@ -209,9 +209,9 @@ static int ceb_decrypt_to_pdf(const uint8_t *bytes,
     }
     output = (uint8_t *)malloc(layout->pdf.size);
     if (!output) return QWPAGE_ERR_OUT_OF_MEMORY;
-    if (qwbase_crypto_founder_ceb_keystream(bytes + layout->rc4_key.offset,
+    if (qwcrypto_founder_ceb_keystream(bytes + layout->rc4_key.offset,
                                         layout->rc4_key.size, stream,
-                                        sizeof(stream)) != QWBASE_CRYPTO_OK) {
+                                        sizeof(stream)) != QW_STATUS_OK) {
         free(output);
         return QWPAGE_ERR_FORMAT;
     }
@@ -226,13 +226,13 @@ static int ceb_decrypt_to_pdf(const uint8_t *bytes,
         offset += chunk;
     }
     if (memcmp(output, "%PDF-", 5u) != 0) {
-        qwbase_crypto_secure_zero(output, layout->pdf.size);
+        qwcrypto_secure_zero(output, layout->pdf.size);
         free(output);
-        qwbase_crypto_secure_zero(stream, sizeof(stream));
+        qwcrypto_secure_zero(stream, sizeof(stream));
         set_note(report, "Founder CEB outer body did not decrypt to a PDF");
         return QWPAGE_ERR_DECODE;
     }
-    qwbase_crypto_secure_zero(stream, sizeof(stream));
+    qwcrypto_secure_zero(stream, sizeof(stream));
 
     rc = qwpage_ceb_decrypt_internal_pdf(
         output, layout->pdf.size,
@@ -240,7 +240,7 @@ static int ceb_decrypt_to_pdf(const uint8_t *bytes,
         layout->symmetric_key.found ? layout->symmetric_key.size : 0u,
         layout->has_algorithm, layout->algorithm_id, report);
     if (rc != QWPAGE_OK) {
-        qwbase_crypto_secure_zero(output, layout->pdf.size);
+        qwcrypto_secure_zero(output, layout->pdf.size);
         free(output);
         return rc;
     }

@@ -22,11 +22,25 @@ if(NOT TARGET Quirewise::Core)
         find_package(QuirewiseCore CONFIG REQUIRED)
     endif()
 endif()
-if(NOT TARGET Quirewise::Base)
-    if(QUIREWISE_BASE_SOURCE_DIR)
-        add_subdirectory("${QUIREWISE_BASE_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quirewise-base")
+if(NOT TARGET Quirewise::Types)
+    if(QUIREWISE_TYPES_SOURCE_DIR)
+        add_subdirectory("${QUIREWISE_TYPES_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quirewise-types")
     else()
-        find_package(QuirewiseBase CONFIG REQUIRED)
+        find_package(QuirewiseTypes CONFIG REQUIRED)
+    endif()
+endif()
+if(NOT TARGET Quirewise::Deflate)
+    if(QUIREWISE_DEFLATE_SOURCE_DIR)
+        add_subdirectory("${QUIREWISE_DEFLATE_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quirewise-deflate")
+    else()
+        find_package(QuirewiseDeflate CONFIG REQUIRED)
+    endif()
+endif()
+if(NOT TARGET Quirewise::Crypto)
+    if(QUIREWISE_CRYPTO_SOURCE_DIR)
+        add_subdirectory("${QUIREWISE_CRYPTO_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/quirewise-crypto")
+    else()
+        find_package(QuirewiseCrypto CONFIG REQUIRED)
     endif()
 endif()
 if(NOT TARGET Quirewise::Archive)
@@ -79,7 +93,7 @@ target_include_directories(quirewise_page
         "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/comic/src/formats/comic")
 target_link_libraries(quirewise_page
     PUBLIC Quirewise::Core
-    PUBLIC Quirewise::Base
+    PUBLIC Quirewise::Types Quirewise::Deflate Quirewise::Crypto
     PRIVATE Quirewise::Archive
     PUBLIC Quirewise::Image)
 

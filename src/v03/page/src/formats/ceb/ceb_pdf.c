@@ -1,7 +1,7 @@
 #include "ceb_internal.h"
 
-#include <quirewise/base/compression.h>
-#include <quirewise/base/crypto.h>
+#include "quirewise/deflate/deflate.h"
+#include "quirewise/crypto/crypto.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -189,14 +189,14 @@ static int ceb_unwrap_rsa_key(const uint8_t wrapped[CEB_RSA_BYTES],
     uint32_t key_size = 0;
     int ok = 0;
 
-    if (key) qwbase_crypto_secure_zero(key, CEB_3DES_KEY_BYTES);
+    if (key) qwcrypto_secure_zero(key, CEB_3DES_KEY_BYTES);
     if (!wrapped || !key ||
         !ceb_hex_to_bytes(ceb_rsa_modulus_hex, modulus_le, sizeof(modulus_le)) ||
         !ceb_hex_to_bytes(ceb_rsa_exponent_hex, exponent_le, sizeof(exponent_le))) {
         goto done;
     }
-    if (qwbase_crypto_rsa_mod_exp_512_le(wrapped, exponent_le, modulus_le,
-                                     clear) != QWBASE_CRYPTO_OK) {
+    if (qwcrypto_rsa_mod_exp_512_le(wrapped, exponent_le, modulus_le,
+                                     clear) != QW_STATUS_OK) {
         goto done;
     }
     key_size = (uint32_t)clear[0] | ((uint32_t)clear[1] << 8) |
@@ -206,11 +206,11 @@ static int ceb_unwrap_rsa_key(const uint8_t wrapped[CEB_RSA_BYTES],
     ok = 1;
 
 done:
-    if (!ok && key) qwbase_crypto_secure_zero(key, CEB_3DES_KEY_BYTES);
-    qwbase_crypto_secure_zero(modulus_le, sizeof(modulus_le));
-    qwbase_crypto_secure_zero(exponent_le, sizeof(exponent_le));
-    qwbase_crypto_secure_zero(clear, sizeof(clear));
-    qwbase_crypto_secure_zero(&key_size, sizeof(key_size));
+    if (!ok && key) qwcrypto_secure_zero(key, CEB_3DES_KEY_BYTES);
+    qwcrypto_secure_zero(modulus_le, sizeof(modulus_le));
+    qwcrypto_secure_zero(exponent_le, sizeof(exponent_le));
+    qwcrypto_secure_zero(clear, sizeof(clear));
+    qwcrypto_secure_zero(&key_size, sizeof(key_size));
     return ok;
 }
 
@@ -219,7 +219,7 @@ static int ceb_resolve_3des_key(const uint8_t *key_blob,
                                 uint32_t algorithm,
                                 uint8_t key[CEB_3DES_KEY_BYTES])
 {
-    if (key) qwbase_crypto_secure_zero(key, CEB_3DES_KEY_BYTES);
+    if (key) qwcrypto_secure_zero(key, CEB_3DES_KEY_BYTES);
     if (!key_blob || !key || key_blob_size == 0u) return 0;
     if ((algorithm & 0x80000000u) != 0u) {
         if (key_blob_size != CEB_RSA_BYTES) return 0;
@@ -427,24 +427,24 @@ static int ceb_pdf_crypt_stream(uint8_t *bytes,
     if (!key || (size != 0u && !bytes)) return QWPAGE_ERR_INVALID_ARGUMENT;
     for (offset = 0; offset < size;) {
         size_t chunk = size - offset;
-        QwBaseCryptoStatus crypto_status;
+        QwStatus crypto_status;
         if (chunk > CEB_STREAM_REKEY_BYTES) chunk = CEB_STREAM_REKEY_BYTES;
         memcpy(iv, key, sizeof(iv));
         if ((algorithm & 0x7fffffffu) == CEB_ALGORITHM_3DES_CFB64) {
-            crypto_status = qwbase_crypto_3des_cfb64_decrypt(
+            crypto_status = qwcrypto_3des_cfb64_decrypt(
                 key, iv, bytes + offset, chunk);
         } else {
-            crypto_status = qwbase_crypto_3des_ofb64_crypt(
+            crypto_status = qwcrypto_3des_ofb64_crypt(
                 key, iv, bytes + offset, chunk);
         }
-        qwbase_crypto_secure_zero(iv, sizeof(iv));
-        if (crypto_status != QWBASE_CRYPTO_OK) {
+        qwcrypto_secure_zero(iv, sizeof(iv));
+        if (crypto_status != QW_STATUS_OK) {
             rc = QWPAGE_ERR_DECODE;
             break;
         }
         offset += chunk;
     }
-    qwbase_crypto_secure_zero(iv, sizeof(iv));
+    qwcrypto_secure_zero(iv, sizeof(iv));
     return rc;
 }
 
@@ -509,11 +509,11 @@ static int ceb_pdf_decrypt_streams(uint8_t *pdf,
         if (data_size && ceb_dict_has_flate(pdf, object_start, keyword)) {
             uint8_t probe[64];
             size_t produced = 0u;
-            QwBaseCompressionInflateStatus status =
-                qwbase_compression_inflate_zlib_bounded(
+            QwDeflateInflateStatus status =
+                qwdeflate_inflate_zlib_bounded(
                     pdf + data_start, data_size, probe, sizeof(probe),
                     &produced);
-            if (status == QWBASE_COMPRESSION_INFLATE_ERROR) {
+            if (status == QWDEFLATE_INFLATE_ERROR) {
                 ceb_integer_map_free(&length_map);
                 return QWPAGE_ERR_DECODE;
             }
@@ -658,6 +658,6 @@ int qwpage_ceb_decrypt_internal_pdf(uint8_t *pdf,
     rc = QWPAGE_OK;
 
 done:
-    qwbase_crypto_secure_zero(key, sizeof(key));
+    qwcrypto_secure_zero(key, sizeof(key));
     return rc;
 }
