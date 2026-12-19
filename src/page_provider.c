@@ -1,4 +1,4 @@
-﻿#include <ctype.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -7,7 +7,7 @@
 #include "quirewise/page/page.h"
 
 #include "page_reader.h"
-#include "quirewise/page/internal/page.h"
+#include "quirewise/page/document.h"
 
 /* --------------------------------------------------------------- formats --- */
 
@@ -671,7 +671,7 @@ static const QwProvider qw_page_provider_descriptor = {
     {NULL, 0, QW_VIEW_MASK(QW_VIEW_FIXED), QW_VIEW_MASK(QW_VIEW_FIXED), 0,
      QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/page", NULL, 0, "reports/page.json"},
+    {"corpus/quirewise-page/page@1.0", NULL, 0, "reports/quirewise-page/page.json"},
     qw_page_magic,
     sizeof(qw_page_magic) / sizeof(qw_page_magic[0])};
 
@@ -682,5 +682,4 @@ const QwProvider *quirewise_page_provider(void) {
 QwStatus quirewise_page_register(QwError *error) {
     return qw_registry_register(&qw_page_provider_descriptor, error);
 }
-
 

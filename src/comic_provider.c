@@ -313,7 +313,7 @@ static const QwProvider qw_comic_provider_descriptor = {
     {NULL, 0, QW_VIEW_MASK(QW_VIEW_FIXED), QW_VIEW_MASK(QW_VIEW_FIXED), 0,
      QW_TIER_T3, QW_QUALITY_C, NULL},
     {0, 0, 0, 0, 0, 0, 0},
-    {"conformance/comic", NULL, 0, "reports/comic.json"},
+    {"corpus/quirewise-page/comic@1.0", NULL, 0, "reports/quirewise-page/comic.json"},
     qw_comic_magic,
     sizeof(qw_comic_magic) / sizeof(qw_comic_magic[0])};
 

@@ -1,6 +1,6 @@
-﻿/*
- * The only translation unit that includes the restored v0.3 page and image
- * headers.
+/*
+ * The only translation unit that includes the restored v0.3 page headers and
+ * the public image pixel API.
  */
 
 #include <stdlib.h>
@@ -8,8 +8,8 @@
 
 #include "quirewise/page/internal/caj.h"
 #include "quirewise/page/internal/ceb.h"
-#include "quirewise/page/internal/djvu.h"
-#include "quirewise/image/internal/image.h"
+#include "quirewise/page/djvu.h"
+#include "quirewise/image/pixels.h"
 #include "quirewise/page/internal/uvz_parser.h"
 
 #include "page_reader.h"
@@ -95,7 +95,7 @@ static int qwpage_reader_djvu_image(const QwPageReaderDocument *document,
                                     size_t index,
                                     QwPageReaderImage *out_image) {
     QwDjvuImage rendered;
-    QwImage image;
+    QwImagePixels image;
     QwDjvuStatus render_status;
     int encode_status;
 
@@ -114,14 +114,15 @@ static int qwpage_reader_djvu_image(const QwPageReaderDocument *document,
     image.format = rendered.format == QW_DJVU_PIXEL_GRAY8
                        ? QWIMAGE_PIXEL_GRAY8
                        : QWIMAGE_PIXEL_RGB24;
-    encode_status = qwimage_encode(&image, QWIMAGE_ENCODE_PNG,
-                                    &out_image->data, &out_image->size);
+    encode_status = (int)qwimage_pixels_encode(&image, QWIMAGE_ENCODE_PNG,
+                                               &out_image->data,
+                                               &out_image->size);
     out_image->width = image.width;
     out_image->height = image.height;
     out_image->name = NULL;
     out_image->kind = 0;
     qwpage_djvu_image_free(&rendered);
-    if (encode_status != QWIMAGE_OK) {
+    if (encode_status != QW_STATUS_OK) {
         return qwpage_reader_norm(encode_status);
     }
     return QWPAGE_READER_OK;
@@ -158,13 +159,13 @@ static int qwpage_reader_uvz_image(QwPageReaderDocument *document,
         strcpy(out_image->name, info.name);
     }
     {
-        QwImage decoded;
+        QwImagePixels decoded;
         memset(&decoded, 0, sizeof(decoded));
-        if (qwimage_decode(out_image->data, out_image->size, &decoded) ==
-            QWIMAGE_OK) {
+        if (qwimage_pixels_decode(out_image->data, out_image->size,
+                                  &decoded) == QW_STATUS_OK) {
             out_image->width = decoded.width;
             out_image->height = decoded.height;
-            qwimage_free(&decoded);
+            qwimage_pixels_release(&decoded);
         }
     }
     return QWPAGE_READER_OK;
@@ -193,7 +194,7 @@ void qwpage_reader_image_free(QwPageReaderImage *image) {
     } else if (image->kind == 2) {
         free(image->data);
     } else {
-        qwimage_buffer_free(image->data);
+        qwimage_pixels_buffer_release(image->data);
     }
     free(image->name);
     memset(image, 0, sizeof(*image));
@@ -273,7 +274,6 @@ int qwpage_reader_pdf(const void *data, size_t size, const char *format,
 void qwpage_reader_pdf_free(void *pdf) {
     free(pdf);
 }
-
 
 
 

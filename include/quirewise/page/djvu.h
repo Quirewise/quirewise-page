@@ -1,6 +1,17 @@
 #ifndef QUIREWISE_PAGE_DJVU_H
 #define QUIREWISE_PAGE_DJVU_H
 
+/*
+ * Quirewise::Page - public DjVu reader contract.
+ *
+ * DjVu structure probing, page rendering, hidden-text extraction and release
+ * are Page capabilities. Provider packages that carry DjVu payloads (such as
+ * Quirewise::Pdg) include this installed header; the former
+ * quirewise/page/internal/djvu.h path is no longer part of the package.
+ * Pixel buffers returned by qwpage_djvu_render_page() are owned by the caller
+ * and released with qwpage_djvu_image_free().
+ */
+
 #include <stddef.h>
 #include <stdint.h>
 

@@ -1,4 +1,4 @@
-#include "quirewise/page/internal/djvu.h"
+#include "quirewise/page/djvu.h"
 
 #include "djvu_doc.h"
 #include "djvu_parser.h"

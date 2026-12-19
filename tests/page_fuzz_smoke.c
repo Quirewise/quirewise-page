@@ -1,5 +1,5 @@
 #include <quirewise/page/internal/caj.h>
-#include <quirewise/page/internal/djvu.h>
+#include <quirewise/page/djvu.h>
 #include <quirewise/page/internal/uvz_parser.h>
 
 #include <stdint.h>

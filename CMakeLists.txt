@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.21)
 project(QuirewisePage VERSION 0.9.0 LANGUAGES C)
 
 # Page provider. The v0.3 page/pdg/comic readers are absorbed into src/v03 and
@@ -14,6 +14,7 @@ endif()
 
 include(CTest)
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 if(NOT TARGET Quirewise::Core)
     if(QUIREWISE_CORE_SOURCE_DIR)
@@ -65,6 +66,8 @@ file(GLOB_RECURSE QW_PAGE_ABSORBED CONFIGURE_DEPENDS
 add_library(quirewise_page ${QW_LIBRARY_TYPE}
     src/page_provider.c
     src/page_reader.c
+    src/page_image.c
+    src/page_crypto.c
     src/comic_provider.c
     src/comic_reader.c
     ${QW_PAGE_ABSORBED})
@@ -93,9 +96,46 @@ target_include_directories(quirewise_page
         "${CMAKE_CURRENT_SOURCE_DIR}/src/v03/comic/src/formats/comic")
 target_link_libraries(quirewise_page
     PUBLIC Quirewise::Core
-    PUBLIC Quirewise::Types Quirewise::Deflate Quirewise::Crypto
+    PUBLIC Quirewise::Types
+    PRIVATE Quirewise::Deflate Quirewise::Crypto
     PRIVATE Quirewise::Archive
-    PUBLIC Quirewise::Image)
+    PRIVATE Quirewise::Image)
+
+
+install(TARGETS quirewise_page EXPORT QuirewisePageTargets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(FILES
+    include/quirewise/page/page.h
+    include/quirewise/page/document.h
+    include/quirewise/page/image.h
+    include/quirewise/page/crypto.h
+    include/quirewise/page/djvu.h
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/quirewise/page")
+install(FILES
+    include/quirewise/comic/comic.h
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/quirewise/comic")
+install(EXPORT QuirewisePageTargets
+    FILE QuirewisePageTargets.cmake
+    NAMESPACE Quirewise::
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/QuirewisePage")
+configure_package_config_file(
+    cmake/QuirewisePageConfig.cmake.in
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewisePageConfig.cmake"
+    INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/QuirewisePage")
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewisePageConfigVersion.cmake"
+    VERSION "${PROJECT_VERSION}"
+    COMPATIBILITY SameMajorVersion)
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewisePageConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/QuirewisePageConfigVersion.cmake"
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/QuirewisePage")
+
+if(QUIREWISE_BUILD_SHARED AND WIN32)
+    set_target_properties(quirewise_page PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+endif()
 
 if(MSVC)
     target_compile_options(quirewise_page PRIVATE /W4)

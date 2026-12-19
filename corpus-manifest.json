@@ -1,0 +1,51 @@
+{
+ "schema_version": "1.0",
+ "description": "Quirewise corpus owned by quirewise-page.",
+ "entries": [
+  {
+   "id": "comic-cbz-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "6bf0ba2af8b083bff2e4f48028ec45ff17b1ba737c0a17701a87b9a2e27f3b3a",
+   "size": 341,
+   "format": "cbz",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "v0.4 comic provider: two PNG pages in CBZ",
+   "path": "tests/fixtures/ci/comic/sample.cbz",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "png",
+     "pdf",
+     "docx",
+     "epub"
+    ]
+   }
+  },
+  {
+   "id": "page-djvu-01",
+   "url": "",
+   "license": "CC0-1.0",
+   "sha256": "62130e3ea27ea3883362422007716e2c6871fc5ef3bd7027fe07088b02917384",
+   "size": 68,
+   "format": "djvu",
+   "category": "ci",
+   "pii": false,
+   "redistribution": "redistributable",
+   "acquired_from": "synthetic",
+   "notes": "v0.4 page provider: 1-bit DjVu fixture",
+   "path": "tests/data/data/djvu/bitonal.djvu",
+   "expect": {
+    "read_ok": true,
+    "convert_targets": [
+     "png",
+     "pdf",
+     "docx"
+    ]
+   }
+  }
+ ]
+}

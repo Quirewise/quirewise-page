@@ -1,4 +1,4 @@
-#include <quirewise/page/internal/djvu.h>
+#include <quirewise/page/djvu.h>
 
 #include <stdio.h>
 #include <stdlib.h>

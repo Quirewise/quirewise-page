@@ -1,13 +1,13 @@
-﻿/*
- * The only translation unit that includes the restored v0.3 comic and image
- * headers.
+/*
+ * The only translation unit that includes the restored v0.3 comic headers
+ * and the public image pixel API.
  */
 
 #include <stdlib.h>
 #include <string.h>
 
 #include "quirewise/page/internal/comic.h"
-#include "quirewise/image/internal/image.h"
+#include "quirewise/image/pixels.h"
 
 #include "comic_reader.h"
 
@@ -118,16 +118,17 @@ int qwcomic_reader_read_page(void *archive, size_t index, uint8_t **out_data,
         return (int)status;
     }
     if (*out_data != NULL && *out_size > 0u) {
-        QwImage image;
+        QwImagePixels image;
         memset(&image, 0, sizeof(image));
-        if (qwimage_decode(*out_data, *out_size, &image) == QWIMAGE_OK) {
+        if (qwimage_pixels_decode(*out_data, *out_size, &image) ==
+            QW_STATUS_OK) {
             if (out_width != NULL) {
                 *out_width = image.width;
             }
             if (out_height != NULL) {
                 *out_height = image.height;
             }
-            qwimage_free(&image);
+            qwimage_pixels_release(&image);
         }
     }
     return QWCOMIC_READER_OK;
@@ -140,4 +141,3 @@ void qwcomic_reader_page_free(uint8_t *data) {
 void qwcomic_reader_close(void *archive) {
     qwpage_comic_archive_close((QwPageArchive *)archive);
 }
-

@@ -251,7 +251,7 @@ static int ceb_decrypt_to_pdf(const uint8_t *bytes,
 
 static int ceb_convert_to_pdf(const void *data,
                               size_t size,
-                              const QwConvertOptions *options,
+                              const QwLegacyConvertOptions *options,
                               uint8_t **out_pdf,
                               size_t *out_size,
                               QwConvertReport *report)
